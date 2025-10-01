@@ -1,25 +1,20 @@
 import numpy as np
 
-CHORD_TEMPLATES = {
-    # Major chords
-    "C":  np.array([1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0]),
-    "D": np.array([0.2, 0.1, 1.0, 0.1, 0.2, 0.2, 0.8, 0.3, 0.3, 1.0, 0.1, 0.1]),
-    "E": np.array([0.2, 0.1, 1.0, 0.2, 0.8, 0.3, 0.1, 0.2, 1.0, 0.2, 0.1, 0.8]),
-    "F":  np.array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0]),
-    "G": np.array([0.1, 0, 0, 0, 0.9, 0, 0.2, 0.7, 1, 0.1, 0.3, 0]),
-    "A":  np.array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]),
-    "B":  np.array([0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0]),
-    # Minor chords
-    "Am": np.array([1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0]),
-    "Bm": np.array([0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]),
-    "Cm": np.array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0]),
-    "Dm": np.array([0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0]),
-    "Em": np.array([0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
-    "Fm": np.array([0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
-    "Gm": np.array([1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0]),
-}
+# Простейшие мажорные и минорные шаблоны
+def create_chroma_template(tonic_index, is_minor=False):
+    template = np.zeros(12)
+    if is_minor:
+        intervals = [0, 3, 7]  # Тоника, малая терция, квинта
+    else:
+        intervals = [0, 4, 7]  # Тоника, большая терция, квинта
 
-CHORD_TYPES = {
-    name: "major" if not name.endswith("m") else "minor"
-    for name in CHORD_TEMPLATES
-}
+    for i in intervals:
+        template[(tonic_index + i) % 12] = 1
+    return template / np.linalg.norm(template)  # нормализация
+
+chord_names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+chord_templates = {}
+
+for i, name in enumerate(chord_names):
+    chord_templates[name] = create_chroma_template(i, is_minor=False)
+    chord_templates[name + "m"] = create_chroma_template(i, is_minor=True)

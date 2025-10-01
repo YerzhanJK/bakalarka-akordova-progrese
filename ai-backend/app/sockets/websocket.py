@@ -1,5 +1,4 @@
 import socketio
-from app.services.chord_progressions import get_chord_progression
 
 sio = socketio.AsyncServer(
     async_mode='asgi',
